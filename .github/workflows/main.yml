@@ -31,11 +31,22 @@ jobs:
           test -f export_presets.cfg
           godot --headless --editor --path . --quit
 
+          
       - name: Install Android Build Tools
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          
+          set -euxo pipefail
+          export ANDROID_HOME=/usr/lib/android-sdk
+          SDKMANAGER=/usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+
+      - name: Start ADB
+        run: |
+          adb start-server
+          adb devices
+
       - name: Build Android APK
         run: |
           mkdir -p build
