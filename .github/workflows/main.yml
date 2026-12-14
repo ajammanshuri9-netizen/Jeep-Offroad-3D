@@ -31,6 +31,11 @@ jobs:
           test -f export_presets.cfg
           godot --headless --editor --path . --quit
 
+      - name: Install Android Build Tools
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          
       - name: Build Android APK
         run: |
           mkdir -p build
